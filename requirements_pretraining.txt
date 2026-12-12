@@ -1,0 +1,12 @@
+# Continued pretraining environment used on the cluster (Python 3.11.7, CUDA 12.8).
+# Install the torch packages with: pip install ... --index-url https://download.pytorch.org/whl/cu128
+torch==2.11.0
+torchvision==0.26.0
+xformers==0.0.35
+omegaconf==2.3.1
+fvcore==0.1.5.post20221221
+iopath==0.1.10
+submitit==1.5.4
+torchmetrics==1.9.0
+pillow==12.3.0
+numpy==2.4.6

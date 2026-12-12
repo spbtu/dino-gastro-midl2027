@@ -1,0 +1,60 @@
+# continued DINOv2 SSL training on HyperKvasir, ViT-S/14 reg4
+# everything not set here comes from ssl_default_config.yaml
+#
+# settings mostly from DINOCell (arXiv:2604.10609): default DINOv2 but less
+# prototypes because the batch is small, registers, short training, base lr 2e-4
+#
+# the paths need the working folder to be $HOME/continue_ssl_pretrain_dinov2 (make_workdir.sh)
+# otherwise give them in the command line:
+#   ... train.dataset_path=HyperKvasir:root=/abs/data/hyperkvasir_ssl:...
+#       student.pretrained_weights=/abs/checkpoints/...wrapped_224.pth
+
+MODEL:
+  WEIGHTS: ''
+
+dino:
+  head_n_prototypes: 8192          # default is 65536, too many for our batch size
+  head_bottleneck_dim: 256         # 256 for ViT-S/B, 384 for ViT-L/g
+  koleo_loss_weight: 0.1           # default
+
+ibot:
+  separate_head: true
+  head_n_prototypes: 8192
+
+train:
+  batch_size_per_gpu: 224          # mem_probe: 30.6/40GB, 3.45 s/it. 256 also fits (87%)
+                                   # but I used 224 to be safe
+                                   # lr = 2e-4 * sqrt(224/1024) = 9.35e-5
+  dataset_path: HyperKvasir:root=${oc.env:HOME}/continue_ssl_pretrain_dinov2/data/hyperkvasir_ssl:extra=${oc.env:HOME}/continue_ssl_pretrain_dinov2/data/hyperkvasir_ssl/train_deduped.txt:exclusion_boxes_csv=${oc.env:HOME}/continue_ssl_pretrain_dinov2/data/hyperkvasir_ssl/exclusion_boxes.csv
+  centering: sinkhorn_knopp        # default config has "centering" but DINOv2 uses sinkhorn_knopp
+  OFFICIAL_EPOCH_LENGTH: 1000      # 100 epochs x 1000 = 100k iterations
+  num_workers: 8
+
+student:
+  arch: vit_small
+  patch_size: 14
+  num_register_tokens: 4
+  drop_path_rate: 0.2              # less than default, short training
+  ffn_layer: mlp                   # must match the checkpoint
+  block_chunks: 0                  # must match the checkpoint
+  layerscale: 1.0e-05              # must match the checkpoint
+  pretrained_weights: ${oc.env:HOME}/continue_ssl_pretrain_dinov2/checkpoints/dinov2_vits14_reg4_pretrain_wrapped_224.pth
+
+teacher:
+  momentum_teacher: 0.994
+
+optim:
+  epochs: 100
+  warmup_epochs: 20
+  base_lr: 2.0e-04                 # scaled with sqrt(batch/1024)
+  weight_decay_end: 0.2
+  layerwise_decay: 1.0             # no layerwise decay
+
+crops:
+  global_crops_size: 224
+  local_crops_size: 98             # 14*7, has to divide by the patch size
+
+evaluation:
+  # do_test() just saves eval/training_<it>/teacher_checkpoint.pth
+  # so this is how often we save a checkpoint -> 10 checkpoints for the selection
+  eval_period_iterations: 10000

@@ -1,0 +1,3 @@
+pretraining/dinov2_vendored/** linguist-vendored
+pretraining/dino_vendored/** linguist-vendored
+*.ipynb linguist-vendored

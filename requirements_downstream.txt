@@ -1,0 +1,13 @@
+# Downstream training/testing and statistics. Versions of the environment used on the cluster (Python 3.11.9).
+# Install torch/torchvision with the CUDA build that matches your driver.
+torch==2.13.0
+torchvision==0.28.0
+pytorch-lightning==2.6.5
+torchmetrics==1.9.0
+timm==1.0.28
+scikit-learn==1.9.0
+pandas==3.0.3
+numpy==2.4.6
+matplotlib==3.11.0
+pillow==12.3.0
+tensorboard==2.21.0
